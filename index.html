@@ -1,214 +1,122 @@
 ---
+layout: blog-post
+title: "Conway's Game of Life"
+list_title: "Conway's Game of Life"
+date: 2023-01-01
+tags: [Simulations, Interactive, Miscellaneous]
+summary: "Devised by British mathematician John Conway, the Game of Life is a Cellular Automata algorithm. It is a set of very simple update rules that decides if a cell lives or dies based on its neighbors, and despite its simplicity, it leads to complicated patterns and sequences."
+image: thumb.svg
+style: main.css
+script: main.js
 ---
-<!DOCTYPE html>
-<html lang="en">
-<head>
-{% include head.html %}
-    <title>Conway's Game of Life · Adithya A Rao</title>
-    <link rel="stylesheet" href="/css/post.css">
-    <link rel="stylesheet" href="main.css">
-    <!-- KaTeX for the maths, pinned to one version -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            renderMathInElement(document.querySelector("main"), {
-                delimiters: [
-                    { left: "$$", right: "$$", display: true },
-                    { left: "$", right: "$", display: false },
-                    { left: "\\(", right: "\\)", display: false }
-                ]
-            });
-        });
-    </script>
-</head>
-<body class="sub-page post-page">
-<div class="page">
+{% unless site.data.sketches %}<script>location.replace("/interactive/Game-Of-Life/");</script>{% endunless %}{% comment %} This repository also builds a page of its own, without the site's template; send visitors to the real one. {% endcomment %}
 
-    <header class="sub-header">
-        <p class="back"><a href="/blog">← Blog</a></p>
-        <h1>Conway's Game of Life</h1>
-    </header>
+<p>Conway's Game of Life is a well-known cellular automaton devised by British mathematician John Conway in 1970. It demonstrates how complex, lifelike behavior can emerge from simple rules in a grid-based simulation. The "game" consists of an infinite two-dimensional grid of cells, where each cell can be either "alive" or "dead." Cells evolve over discrete time steps according to a set of basic rules, which determine each cell's state based on the states of its eight neighbors.</p>
 
-    <main>
-Conway's Game of Life is a well-known cellular automaton devised by British mathematician John Conway in 1970. It demonstrates how complex, lifelike behavior can emerge from simple rules in a grid-based simulation. The "game" consists of an infinite two-dimensional grid of cells, where each cell can be either "alive" or "dead." Cells evolve over discrete time steps according to a set of basic rules, which determine each cell's state based on the states of its eight neighbors.
-				
-				<div class="sandbox-note">
-					This sandbox lets you experiment with Conway's Game of Life (but on a finite grid with periodic boundary conditions). Below is an $n\times n$ grid represents cells in the game, where each cell can be either "alive" (black) or "dead (white)." You can adjust the grid size by changing the number of "rows" and clicking the re-initialize button. Click on cells to toggle their states between alive and dead, then click run to see the cellular automata in action The Clear Board button clears the grid without changing the size of grid, while re-initialize redraws the board with $n$ number of rows..<br><br>
-					For more details on the working of the Cellular Automata, scroll down the the next section.
-				</div>
-
-				<section class="sandbox" id="sandbox">
-					<h2>Sandbox</h2>
-					<div class="sandbox-cont single">
-						<div id="sb-left">
-							<div id="board" class="board"></div>
-									<div class="readout"><span id="generation">Generation: 0</span></div>
-							<div id="controls" class="controls">
-								<div id="init">
-									<label for="number">Number of rows</label>
-									<input type="number" id="number" value="30">
-									<button onclick="initialize()">Re-initialize</button>
-									<button onclick="clearBoard()">Clear Board</button>
-								</div>
-								<div id="runs">
-									<button onclick="random()">Random</button>
-								<!-- <button onclick="synchronous()">Synchronous Run</button> -->
-									<button onclick="start()">Run</button>
-									<button onclick="stop()">Stop</button>
-									<button onclick="savePattern()">Save Pattern</button>
-									<button id="customFileButton">Upload Pattern</button>
-									<input type="file" id="fileInput" hidden accept=".gol" />
-								</div>
-							</div>
-						</div>
-						
-						<h3>Few saved patterns</h3>
-						<div class="patterns-container">
-							{% for file in site.static_files %}
-								{% if file.path contains 'patterns/' %}
-									<button onclick="loadPatternFromServer( '{{ file.path }}' )">{{ file.name | remove: '.gol' }}</button>
-								{% endif %}
-							{% endfor %}	
-						</div>
-					</div>				
-				</section>
-				<h2>Update Rules for the Cellular Automata</h2>
-				The rules for evolution in Conway's Game of Life are as follows:<br>
-				<ol>
-					<li> A live cell with 2 or 3 live neighbors remains alive. </li>
-					<li> Death: A live cell with fewer than 2 (underpopulation) or more than 3 neighbors (overpopulation) dies.</li>
-					<li> Birth: A dead cell with exactly 3 live neighbors becomes alive.</li>
-				</ol>
-
-				Despite the simplicity of these rules, Conway's Game of Life can produce complex, self-sustaining patterns that have intrigued scientists, mathematicians, and computer enthusiasts for decades. The game has notable patterns that emerge:<br>
-
-				Still Lifes: Stable patterns that do not change over time (e.g., the "block" and "beehive").<br>
-				Oscillators: Patterns that cycle through a series of states, returning to their original form after a fixed number of steps (e.g., the "blinker" and "toad").<br>
-				Spaceships: Moving patterns that translate themselves across the grid over time (e.g., the "glider" and "lightweight spaceship").
-				<h2>Some patterns in Cellular Automata</h2>
-				(All tables credits: Wikipedia)
-				<table class="col-begin" role="presentation" style="width: auto; margin:auto;">
-
-					<tbody><tr>
-					<td class="col-break">
-					<table class="wikitable">
-					
-					<tbody><tr>
-					<th colspan="2">Still lifes
-					</th></tr>
-					<tr>
-					<td>Block
-					</td>
-					<td><span class="mw-default-size" typeof="mw:File"><a href="https://en.wikipedia.org/wiki/File:Game_of_life_block_with_border.svg" class="mw-file-description"><img src="https://upload.wikimedia.org/wikipedia/commons/9/96/Game_of_life_block_with_border.svg" decoding="async" width="66" height="66" class="mw-file-element" data-file-width="66" data-file-height="66"></a></span>
-					</td></tr>
-					<tr>
-					<td>Bee-<br>hive
-					</td>
-					<td><span class="mw-default-size" typeof="mw:File"><a href="https://en.wikipedia.org/wiki/File:Game_of_life_beehive.svg" class="mw-file-description"><img src="https://upload.wikimedia.org/wikipedia/commons/6/67/Game_of_life_beehive.svg" decoding="async" width="98" height="82" class="mw-file-element" data-file-width="98" data-file-height="82"></a></span>
-					</td></tr>
-					<tr>
-					<td>Loaf
-					</td>
-					<td><span class="mw-default-size" typeof="mw:File"><a href="https://en.wikipedia.org/wiki/File:Game_of_life_loaf.svg" class="mw-file-description"><img src="https://upload.wikimedia.org/wikipedia/commons/f/f4/Game_of_life_loaf.svg" decoding="async" width="98" height="98" class="mw-file-element" data-file-width="98" data-file-height="98"></a></span>
-					</td></tr>
-					<tr>
-					<td>Boat
-					</td>
-					<td><span class="mw-default-size" typeof="mw:File"><a href="https://en.wikipedia.org/wiki/File:Game_of_life_boat.svg" class="mw-file-description"><img src="https://upload.wikimedia.org/wikipedia/commons/7/7f/Game_of_life_boat.svg" decoding="async" width="82" height="82" class="mw-file-element" data-file-width="82" data-file-height="82"></a></span>
-					</td></tr>
-					<tr>
-					<td>Tub
-					</td>
-					<td><span class="mw-default-size" typeof="mw:File"><a href="https://en.wikipedia.org/wiki/File:Game_of_life_flower.svg" class="mw-file-description"><img src="https://upload.wikimedia.org/wikipedia/commons/3/31/Game_of_life_flower.svg" decoding="async" width="82" height="82" class="mw-file-element" data-file-width="82" data-file-height="82"></a></span>
-					</td></tr></tbody></table>
-					</td>
-					<td class="col-break" style="padding-left: 1em;">
-					<table class="wikitable">
-					
-					<tbody><tr>
-					<th>Oscillators
-					</th></tr>
-					<tr>
-					<td>Blinker<br>(period 2)
-					</td>
-					<td><span class="mw-default-size" typeof="mw:File"><a href="https://en.wikipedia.org/wiki/File:Game_of_life_blinker.gif" class="mw-file-description"><img src="https://upload.wikimedia.org/wikipedia/commons/9/95/Game_of_life_blinker.gif" decoding="async" width="82" height="82" class="mw-file-element" data-file-width="82" data-file-height="82"></a></span>
-					</td></tr>
-					<tr>
-					<td>Toad<br>(period 2)
-					</td>
-					<td><span class="mw-default-size" typeof="mw:File"><a href="https://en.wikipedia.org/wiki/File:Game_of_life_toad.gif" class="mw-file-description"><img src="https://upload.wikimedia.org/wikipedia/commons/1/12/Game_of_life_toad.gif" decoding="async" width="98" height="98" class="mw-file-element" data-file-width="98" data-file-height="98"></a></span>
-					</td></tr>
-					<tr>
-					<td>Beacon<br>(period 2)
-					</td>
-					<td><span class="mw-default-size" typeof="mw:File"><a href="https://en.wikipedia.org/wiki/File:Game_of_life_beacon.gif" class="mw-file-description"><img src="https://upload.wikimedia.org/wikipedia/commons/1/1c/Game_of_life_beacon.gif" decoding="async" width="98" height="98" class="mw-file-element" data-file-width="98" data-file-height="98"></a></span>
-					</td></tr>
-					<tr>
-					<td>Pulsar<br>(period 3)
-					</td>
-					<td><span class="mw-default-size" typeof="mw:File"><a href="https://en.wikipedia.org/wiki/File:Game_of_life_pulsar.gif" class="mw-file-description"><img src="https://upload.wikimedia.org/wikipedia/commons/0/07/Game_of_life_pulsar.gif" decoding="async" width="137" height="137" class="mw-file-element" data-file-width="137" data-file-height="137"></a></span>
-					</td></tr>
-					<tr>
-					<td>Penta-<br>decathlon<br>(period&nbsp;15)
-					</td>
-					<td><span class="mw-default-size" typeof="mw:File"><a href="https://en.wikipedia.org/wiki/File:I-Column.gif" class="mw-file-description"><img src="https://upload.wikimedia.org/wikipedia/commons/f/fb/I-Column.gif" decoding="async" width="89" height="145" class="mw-file-element" data-file-width="89" data-file-height="145"></a></span>
-					</td></tr></tbody></table>
-					</td>
-					<td class="col-break" style="padding-left: 1em;">
-					<table class="wikitable">
-					
-					<tbody><tr>
-					<th>Spaceships
-					</th></tr>
-					<tr>
-					<td>Glider
-					</td>
-					<td><span class="mw-default-size" typeof="mw:File"><a href="https://en.wikipedia.org/wiki/File:Game_of_life_animated_glider.gif" class="mw-file-description"><img src="https://upload.wikimedia.org/wikipedia/commons/f/f2/Game_of_life_animated_glider.gif" decoding="async" width="84" height="84" class="mw-file-element" data-file-width="84" data-file-height="84"></a></span>
-					</td></tr>
-					<tr>
-					<td>Light-<br>weight<br>spaceship<br>(LWSS)
-					</td>
-					<td><span class="mw-default-size" typeof="mw:File"><a href="https://en.wikipedia.org/wiki/File:Game_of_life_animated_LWSS.gif" class="mw-file-description"><img src="https://upload.wikimedia.org/wikipedia/commons/3/37/Game_of_life_animated_LWSS.gif" decoding="async" width="126" height="98" class="mw-file-element" data-file-width="126" data-file-height="98"></a></span>
-					</td></tr>
-					<tr>
-					<td>Middle-<br>weight<br>spaceship<br>(MWSS)
-					</td>
-					<td><span class="mw-default-size" typeof="mw:File"><a href="https://en.wikipedia.org/wiki/File:Animated_Mwss.gif" class="mw-file-description"><img src="https://upload.wikimedia.org/wikipedia/commons/4/4e/Animated_Mwss.gif" decoding="async" width="162" height="146" class="mw-file-element" data-file-width="162" data-file-height="146"></a></span>
-					</td></tr>
-					<tr>
-					<td>Heavy-<br>weight<br>spaceship<br>(HWSS)
-					</td>
-					<td><span class="mw-default-size" typeof="mw:File"><a href="https://en.wikipedia.org/wiki/File:Animated_Hwss.gif" class="mw-file-description"><img src="https://upload.wikimedia.org/wikipedia/commons/4/4f/Animated_Hwss.gif" decoding="async" width="178" height="146" class="mw-file-element" data-file-width="178" data-file-height="146"></a></span>
-					</td></tr></tbody></table>
-					<p> 
-					</p>
-					</td></tr></tbody></table>
-					Patterns which evolve for long periods before stabilizing are called Methuselahs,
-					<table style="margin:auto; text-align:center;">
-
-						<tbody><tr>
-						<td><figure typeof="mw:File/Frame"><a href="https://en.wikipedia.org/wiki/File:Game_of_life_fpento.svg" class="mw-file-description"><img src="https://upload.wikimedia.org/wikipedia/commons/1/1c/Game_of_life_fpento.svg" decoding="async" width="82" height="82" class="mw-file-element" data-file-width="82" data-file-height="82"></a><figcaption>The R-pentomino</figcaption></figure>
-						</td>
-						<td><figure typeof="mw:File/Frame"><a href="https://en.wikipedia.org/wiki/File:Game_of_life_diehard.svg" class="mw-file-description"><img src="https://upload.wikimedia.org/wikipedia/commons/9/99/Game_of_life_diehard.svg" decoding="async" width="162" height="82" class="mw-file-element" data-file-width="162" data-file-height="82"></a><figcaption>Diehard</figcaption></figure>
-						</td>
-						<td><figure typeof="mw:File/Frame"><a href="https://en.wikipedia.org/wiki/File:Game_of_life_acorn.svg" class="mw-file-description"><img src="https://upload.wikimedia.org/wikipedia/commons/b/b9/Game_of_life_acorn.svg" decoding="async" width="146" height="82" class="mw-file-element" data-file-width="146" data-file-height="82"></a><figcaption>Acorn</figcaption></figure>
-						</td></tr></tbody></table>
-						All three of the patterns shown below grow indefinitely.
-						<table style="margin:auto; text-align:center;">
-
-							<tbody><tr>
-							<td><span class="mw-default-size" typeof="mw:File"><a href="https://en.wikipedia.org/wiki/File:Game_of_life_infinite1.svg" class="mw-file-description"><img src="https://upload.wikimedia.org/wikipedia/commons/7/72/Game_of_life_infinite1.svg" decoding="async" width="162" height="130" class="mw-file-element" data-file-width="162" data-file-height="130"></a></span> <span class="mw-default-size" typeof="mw:File"><a href="https://en.wikipedia.org/wiki/File:Game_of_life_infinite2.svg" class="mw-file-description"><img src="https://upload.wikimedia.org/wikipedia/commons/a/ae/Game_of_life_infinite2.svg" decoding="async" width="114" height="114" class="mw-file-element" data-file-width="114" data-file-height="114"></a></span>
-							</td></tr>
-							<tr>
-							<td><br><span class="mw-default-size" typeof="mw:File"><a href="https://en.wikipedia.org/wiki/File:Game_of_life_infinite3.svg" class="mw-file-description"><img src="https://upload.wikimedia.org/wikipedia/commons/9/95/Game_of_life_infinite3.svg" decoding="async" width="658" height="50" class="mw-file-element" data-file-width="658" data-file-height="50"></a></span>
-							</td></tr></tbody></table>
-    </main>
-
-{% include footer.html %}
-
+<div class="sandbox-note">
+    <p>This sandbox lets you experiment with Conway's Game of Life (but on a finite grid with periodic boundary conditions). Below is an $n\times n$ grid represents cells in the game, where each cell can be either "alive" (black) or "dead (white)." You can adjust the grid size by changing the number of "rows" and clicking the re-initialize button. Click on cells to toggle their states between alive and dead, then click run to see the cellular automata in action The Clear Board button clears the grid without changing the size of grid, while re-initialize redraws the board with $n$ number of rows..</p>
+    <p>For more details on the working of the Cellular Automata, scroll down the next section.</p>
 </div>
-<script src="main.js"></script>
-</body>
-</html>
+
+<section class="sandbox" id="sandbox">
+    <h2>Sandbox</h2>
+    <div class="sandbox-cont">
+        <div id="sb-left">
+            <div id="board" class="board"></div>
+                    <div class="readout"><span id="generation">Generation: 0</span></div>
+            <div id="controls" class="controls">
+                <div id="init">
+                    <label for="number">Number of rows</label>
+                    <input type="number" id="number" value="30">
+                    <button onclick="initialize()">Re-initialize</button>
+                    <button onclick="clearBoard()">Clear Board</button>
+                </div>
+                <div id="runs">
+                    <button onclick="random()">Random</button>
+                    <button class="primary" onclick="start()">Run</button>
+                    <button onclick="stop()">Stop</button>
+                    <button onclick="savePattern()">Save Pattern</button>
+                    <button id="customFileButton">Upload Pattern</button>
+                    <input type="file" id="fileInput" hidden accept=".gol" />
+                </div>
+            </div>
+        </div>
+
+        <div id="sb-right">
+        <h3>Few saved patterns</h3>
+        <div class="patterns-container">
+            {% for file in site.static_files %}
+                {% if file.path contains 'patterns/' %}
+                    <button onclick="loadPatternFromServer( '{{ file.path }}' )">{{ file.name | remove: '.gol' }}</button>
+                {% endif %}
+            {% endfor %}    
+        </div>
+        </div>
+    </div>                
+</section>
+
+<h2>Update Rules for the Cellular Automata</h2>
+
+<p>The rules for evolution in Conway's Game of Life are as follows:</p>
+
+<ol>
+    <li> A live cell with 2 or 3 live neighbors remains alive. </li>
+    <li> Death: A live cell with fewer than 2 (underpopulation) or more than 3 neighbors (overpopulation) dies.</li>
+    <li> Birth: A dead cell with exactly 3 live neighbors becomes alive.</li>
+</ol>
+
+<p>Despite the simplicity of these rules, Conway's Game of Life can produce complex, self-sustaining patterns that have intrigued scientists, mathematicians, and computer enthusiasts for decades. The game has notable patterns that emerge:</p>
+<ul>
+    <li>Still Lifes: Stable patterns that do not change over time (e.g., the "block" and "beehive").</li>
+    <li>Oscillators: Patterns that cycle through a series of states, returning to their original form after a fixed number of steps (e.g., the "blinker" and "toad").</li>
+    <li>Spaceships: Moving patterns that translate themselves across the grid over time (e.g., the "glider" and "lightweight spaceship").</li>
+</ul>
+
+<h2>Some patterns in Cellular Automata</h2>
+
+<p>(All tables credits: Wikipedia)</p>
+
+<h3>Still lifes</h3>
+
+<div class="patterns">
+    <figure><a href="https://en.wikipedia.org/wiki/File:Game_of_life_block_with_border.svg"><img src="https://upload.wikimedia.org/wikipedia/commons/9/96/Game_of_life_block_with_border.svg" width="66" height="66" alt="Block" loading="lazy"></a><figcaption>Block</figcaption></figure>
+    <figure><a href="https://en.wikipedia.org/wiki/File:Game_of_life_beehive.svg"><img src="https://upload.wikimedia.org/wikipedia/commons/6/67/Game_of_life_beehive.svg" width="98" height="82" alt="Beehive" loading="lazy"></a><figcaption>Beehive</figcaption></figure>
+    <figure><a href="https://en.wikipedia.org/wiki/File:Game_of_life_loaf.svg"><img src="https://upload.wikimedia.org/wikipedia/commons/f/f4/Game_of_life_loaf.svg" width="98" height="98" alt="Loaf" loading="lazy"></a><figcaption>Loaf</figcaption></figure>
+    <figure><a href="https://en.wikipedia.org/wiki/File:Game_of_life_boat.svg"><img src="https://upload.wikimedia.org/wikipedia/commons/7/7f/Game_of_life_boat.svg" width="82" height="82" alt="Boat" loading="lazy"></a><figcaption>Boat</figcaption></figure>
+    <figure><a href="https://en.wikipedia.org/wiki/File:Game_of_life_flower.svg"><img src="https://upload.wikimedia.org/wikipedia/commons/3/31/Game_of_life_flower.svg" width="82" height="82" alt="Tub" loading="lazy"></a><figcaption>Tub</figcaption></figure>
+</div>
+
+<h3>Oscillators</h3>
+
+<div class="patterns">
+    <figure><a href="https://en.wikipedia.org/wiki/File:Game_of_life_blinker.gif"><img src="https://upload.wikimedia.org/wikipedia/commons/9/95/Game_of_life_blinker.gif" width="82" height="82" alt="Blinker (period 2)" loading="lazy"></a><figcaption>Blinker (period 2)</figcaption></figure>
+    <figure><a href="https://en.wikipedia.org/wiki/File:Game_of_life_toad.gif"><img src="https://upload.wikimedia.org/wikipedia/commons/1/12/Game_of_life_toad.gif" width="98" height="98" alt="Toad (period 2)" loading="lazy"></a><figcaption>Toad (period 2)</figcaption></figure>
+    <figure><a href="https://en.wikipedia.org/wiki/File:Game_of_life_beacon.gif"><img src="https://upload.wikimedia.org/wikipedia/commons/1/1c/Game_of_life_beacon.gif" width="98" height="98" alt="Beacon (period 2)" loading="lazy"></a><figcaption>Beacon (period 2)</figcaption></figure>
+    <figure><a href="https://en.wikipedia.org/wiki/File:Game_of_life_pulsar.gif"><img src="https://upload.wikimedia.org/wikipedia/commons/0/07/Game_of_life_pulsar.gif" width="137" height="137" alt="Pulsar (period 3)" loading="lazy"></a><figcaption>Pulsar (period 3)</figcaption></figure>
+    <figure><a href="https://en.wikipedia.org/wiki/File:I-Column.gif"><img src="https://upload.wikimedia.org/wikipedia/commons/f/fb/I-Column.gif" width="89" height="145" alt="Pentadecathlon (period 15)" loading="lazy"></a><figcaption>Pentadecathlon (period 15)</figcaption></figure>
+</div>
+
+<h3>Spaceships</h3>
+
+<div class="patterns">
+    <figure><a href="https://en.wikipedia.org/wiki/File:Game_of_life_animated_glider.gif"><img src="https://upload.wikimedia.org/wikipedia/commons/f/f2/Game_of_life_animated_glider.gif" width="84" height="84" alt="Glider" loading="lazy"></a><figcaption>Glider</figcaption></figure>
+    <figure><a href="https://en.wikipedia.org/wiki/File:Game_of_life_animated_LWSS.gif"><img src="https://upload.wikimedia.org/wikipedia/commons/3/37/Game_of_life_animated_LWSS.gif" width="126" height="98" alt="Lightweight spaceship (LWSS)" loading="lazy"></a><figcaption>Lightweight spaceship (LWSS)</figcaption></figure>
+    <figure><a href="https://en.wikipedia.org/wiki/File:Animated_Mwss.gif"><img src="https://upload.wikimedia.org/wikipedia/commons/4/4e/Animated_Mwss.gif" width="162" height="146" alt="Middleweight spaceship (MWSS)" loading="lazy"></a><figcaption>Middleweight spaceship (MWSS)</figcaption></figure>
+    <figure><a href="https://en.wikipedia.org/wiki/File:Animated_Hwss.gif"><img src="https://upload.wikimedia.org/wikipedia/commons/4/4f/Animated_Hwss.gif" width="178" height="146" alt="Heavyweight spaceship (HWSS)" loading="lazy"></a><figcaption>Heavyweight spaceship (HWSS)</figcaption></figure>
+</div>
+
+<p>Patterns which evolve for long periods before stabilizing are called Methuselahs,</p>
+
+<div class="patterns">
+    <figure><a href="https://en.wikipedia.org/wiki/File:Game_of_life_fpento.svg"><img src="https://upload.wikimedia.org/wikipedia/commons/1/1c/Game_of_life_fpento.svg" width="82" height="82" alt="The R-pentomino" loading="lazy"></a><figcaption>The R-pentomino</figcaption></figure>
+    <figure><a href="https://en.wikipedia.org/wiki/File:Game_of_life_diehard.svg"><img src="https://upload.wikimedia.org/wikipedia/commons/9/99/Game_of_life_diehard.svg" width="162" height="82" alt="Diehard" loading="lazy"></a><figcaption>Diehard</figcaption></figure>
+    <figure><a href="https://en.wikipedia.org/wiki/File:Game_of_life_acorn.svg"><img src="https://upload.wikimedia.org/wikipedia/commons/b/b9/Game_of_life_acorn.svg" width="146" height="82" alt="Acorn" loading="lazy"></a><figcaption>Acorn</figcaption></figure>
+</div>
+
+<p>All three of the patterns shown below grow indefinitely.</p>
+
+<div class="patterns">
+    <figure><a href="https://en.wikipedia.org/wiki/File:Game_of_life_infinite1.svg"><img src="https://upload.wikimedia.org/wikipedia/commons/7/72/Game_of_life_infinite1.svg" width="162" height="130" alt="Pattern that grows indefinitely" loading="lazy"></a></figure>
+    <figure><a href="https://en.wikipedia.org/wiki/File:Game_of_life_infinite2.svg"><img src="https://upload.wikimedia.org/wikipedia/commons/a/ae/Game_of_life_infinite2.svg" width="114" height="114" alt="Pattern that grows indefinitely" loading="lazy"></a></figure>
+    <figure><a href="https://en.wikipedia.org/wiki/File:Game_of_life_infinite3.svg"><img src="https://upload.wikimedia.org/wikipedia/commons/9/95/Game_of_life_infinite3.svg" width="658" height="50" alt="Pattern that grows indefinitely" loading="lazy"></a></figure>
+</div>

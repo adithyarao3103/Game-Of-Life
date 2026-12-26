@@ -1,12 +1,2 @@
-/* Game of Life sandbox. The shared look (type, buttons, board) comes from the site's /css/post.css;
-   this file only styles the saved-pattern buttons and the tables of known patterns. */
-
+/* Game of Life sandbox. The shared look comes from the site's /css/post.css; this only lays out the saved patterns. */
 .patterns-container { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-
-/* Tables of still lifes, oscillators and spaceships (from Wikipedia). */
-.post-page main table { margin: 1rem auto; border-collapse: collapse; font-size: var(--fs-small); }
-.wikitable th, .wikitable td { border: 1px solid var(--rule); padding: 0.3rem 0.6rem; text-align: center; vertical-align: middle; }
-.wikitable th { font-weight: 600; }
-.post-page main table img { max-width: 100%; height: auto; mix-blend-mode: multiply; }
-.post-page main table figure { margin: 0; }
-.post-page main table figcaption { font-size: var(--fs-small); color: var(--muted); }
