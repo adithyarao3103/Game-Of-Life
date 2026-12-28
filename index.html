@@ -9,7 +9,7 @@ image: thumb.svg
 style: main.css
 script: main.js
 ---
-{% unless site.data.sketches %}<script>location.replace("/interactive/Game-Of-Life/");</script>{% endunless %}{% comment %} This repository also builds a page of its own, without the site's template; send visitors to the real one. {% endcomment %}
+<script>if (!location.pathname.startsWith("/interactive/")) location.replace("/interactive/Game-Of-Life/");</script>{% comment %} This repository also builds a page of its own, at /Game-Of-Life/, without the site template; send its visitors to the real one. {% endcomment %}
 
 <p>Conway's Game of Life is a well-known cellular automaton devised by British mathematician John Conway in 1970. It demonstrates how complex, lifelike behavior can emerge from simple rules in a grid-based simulation. The "game" consists of an infinite two-dimensional grid of cells, where each cell can be either "alive" or "dead." Cells evolve over discrete time steps according to a set of basic rules, which determine each cell's state based on the states of its eight neighbors.</p>
 
